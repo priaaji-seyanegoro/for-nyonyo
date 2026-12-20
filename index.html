@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorry, Elvia</title>
+<meta name="claude:search" content="A cute apology page in a cry-baby theme with a crying little cloud mascot. Told as a short story in chapters about a small cloud. The visitor taps through a greeting, a story intro, a tap-to-wring-out-the-cloud mini game, a how-mad-are-you slider the cloud reacts to, a joke certificate and a hidden message at the end, weather that clears from rain to a rainbow as the story goes, a scene about unanswered calls and messages where the tears flood the whole screen and the button sinks, a funny pick-my-punishment list with silly confessions, a mood jar that shakes and hands out a note for each mood, an apology, and a forgive-me question where the No button runs away and only Yes can be pressed. A soft music-box tune plays and a button links out to a song. Pastel pink and baby blue, like an interactive sorry card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{ /* one card per screen, stacked steps; cry-baby world: milk pink, tear blue, plum ink */
+  color-scheme:light;
+  --bg:#ffeef4; --paper:#fffafc; --ink:#4a2340; --soft:#8a5f7c;
+  --pink:#ff7fae; --pink-deep:#e8457f; --tear:#7cc8f5; --tear-deep:#3f9fdb; --blush:#ffb3cd;
+  --display:"DynaPuff","Baloo 2","Comic Sans MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:500;line-height:1.5;overflow-x:hidden;
+  background-image:radial-gradient(ellipse 7px 10px at 50% 60%,#cfe9fb 98%,transparent),radial-gradient(circle 5px,#ffd3e2 98%,transparent);
+  background-size:110px 130px,110px 130px;background-position:0 0,55px 65px}
+body{transition:background-color 1.4s}
+body[data-step="s1"]{--bg:#f4e7ef}body[data-step="s7"]{--bg:#e8e2ee}body[data-step="s2"]{--bg:#dde2f1}body[data-step="s8"]{--bg:#ece5f2}body[data-step="s9"]{--bg:#f8e9f1}body[data-step="s4"]{--bg:#fff3ec}
+.rain,.bow{position:fixed;pointer-events:none;z-index:0;opacity:0;transition:opacity 1.4s}
+.rain{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='130'%3E%3Cg stroke='%238cc0ea' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 8l-4 18M58 40l-4 18M32 84l-4 18M78 104l-4 18'/%3E%3C/g%3E%3C/svg%3E");animation:rainfall .7s linear infinite}
+@keyframes rainfall{to{background-position:-28px 130px}}
+body[data-step="s1"] .rain{opacity:.45}body[data-step="s7"] .rain{opacity:.7}body[data-step="s2"] .rain{opacity:1}body[data-step="s8"] .rain{opacity:.3}
+.bow{left:50%;top:5%;width:150vmax;height:150vmax;margin-left:-75vmax;border-radius:50%;background:radial-gradient(closest-side,transparent 86%,#ffb3cd 86% 88.5%,#ffd9a0 88.5% 91%,#fff3a6 91% 93.5%,#c9f0c9 93.5% 96%,#bfe4fb 96% 98.5%,transparent 98.5%)}
+body[data-step="s4"] .bow{opacity:.75}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--tear-deep);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;padding:58px 16px 24px;position:relative;z-index:2}
+.scene{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.scene[hidden]{display:none}
+@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,8.5vw,2.4rem);line-height:1.1;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--pink-deep)}
+p{margin:0;max-width:32ch;color:var(--soft);font-weight:700;text-wrap:pretty}
+.btn{font-family:var(--display);font-weight:500;font-size:1.05rem;letter-spacing:.04em;padding:11px 34px;border-radius:999px;border:3px solid var(--ink);background:var(--paper);box-shadow:0 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+a.btn{text-decoration:none;display:inline-block}
+#snd{position:fixed;top:12px;right:12px;z-index:4;font-family:var(--display);font-size:.85rem;padding:6px 12px;border-radius:999px;border:2px solid var(--ink);background:var(--paper)}
+.chap{font-family:var(--display);font-weight:500;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--tear-deep);background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:2px 12px}
+.mascot{cursor:pointer}
+.poke{position:fixed;z-index:5;transform:translate(-50%,-130%);font-family:var(--display);font-weight:500;font-size:.95rem;background:var(--paper);border:2.5px solid var(--ink);border-radius:14px 14px 14px 4px;padding:4px 12px;white-space:nowrap;pointer-events:none;animation:poke 1.7s ease-out forwards}
+@keyframes poke{0%{opacity:0;margin-top:14px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-18px}}
+.btn.yes{background:var(--pink);color:#fff;text-shadow:0 1px 0 var(--pink-deep)}
+.mascot{width:min(62vw,230px);height:auto;overflow:visible}
+.ink{stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.drop{fill:var(--tear);stroke:var(--tear-deep);stroke-width:2.5;animation:fall 1.3s linear infinite}
+@keyframes fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(70px);opacity:0}}
+.sob{animation:sob .35s ease-in-out infinite alternate;transform-origin:100px 100px}
+@keyframes sob{to{transform:translateY(3px) rotate(-1.5deg)}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cloud" viewBox="0 0 200 170" overflow="visible">
+      <g fill="#4a2340"><circle cx="58" cy="98" r="41"/><circle cx="102" cy="74" r="52"/><circle cx="146" cy="100" r="39"/><rect x="50" y="96" width="104" height="43" rx="20"/></g>
+      <g fill="#fffafc"><circle cx="58" cy="98" r="34"/><circle cx="102" cy="74" r="45"/><circle cx="146" cy="100" r="32"/><rect x="54" y="92" width="96" height="40" rx="18"/></g>
+      <ellipse cx="66" cy="112" rx="11" ry="7" fill="#ffb3cd"/><ellipse cx="138" cy="112" rx="11" ry="7" fill="#ffb3cd"/>
+    </symbol>
+    <path id="tear" d="M0 -9 C5 -2 7 2 7 6 A7 7 0 0 1 -7 6 C-7 2 -5 -2 0 -9Z"/>
+  </defs>
+</svg>
+
+<div class="rain" aria-hidden="true"></div><div class="bow" aria-hidden="true"></div>
+<button id="snd" type="button" aria-pressed="false">♪ Music off</button>
+<main class="stage">
+
+  <!-- 1 · greeting -->
+  <section class="scene" id="s1">
+    <span class="chap">Chapter 1 · The apology</span>
+    <svg class="mascot bob" viewBox="0 0 200 190" role="img" aria-label="A small sad cloud with teary eyes">
+      <use href="#cloud"/>
+      <path class="ink" stroke-width="5" d="M70 86l16 -6M130 86l-16 -6"/>
+      <ellipse cx="82" cy="98" rx="8" ry="10" fill="#4a2340"/><ellipse cx="122" cy="98" rx="8" ry="10" fill="#4a2340"/>
+      <circle cx="85" cy="94" r="3.5" fill="#fff"/><circle cx="125" cy="94" r="3.5" fill="#fff"/>
+      <path class="ink" stroke-width="5" d="M94 120q8 -7 16 0"/>
+      <use href="#tear" class="drop" x="82" y="120"/><use href="#tear" class="drop" x="122" y="120" style="animation-delay:.65s"/>
+    </svg>
+    <h1>Hi <em>Nyonyo</em>,<br>I'm sorry!</h1>
+    <p>I made a little something for you. Will you hear me out?</p>
+    <button class="btn yes" data-go="s7" type="button">OKAY, FINE</button>
+  </section>
+
+  <!-- story -->
+  <style>
+  .tale{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .tale p{font-size:1.08rem;color:var(--ink);animation:tell .7s ease-out both}
+  .tale p:nth-child(2){animation-delay:1.4s}.tale p:nth-child(3){animation-delay:2.9s}.tale p:nth-child(4){animation-delay:4.7s}.tale p:nth-child(5){animation-delay:6.6s}.tale p:nth-child(6){animation-delay:8.6s}
+  #s7 .btn{animation:reveal .6s ease-out 10.2s both}
+  @keyframes reveal{from{opacity:0;visibility:hidden;transform:translateY(10px)}}
+  @keyframes tell{from{opacity:0;transform:translateY(10px)}}
+  </style>
+  <section class="scene" id="s7" hidden>
+    <span class="chap">Chapter 2 · The story</span>
+    <svg class="mascot bob" style="width:min(40vw,150px)" viewBox="0 0 200 175" role="img" aria-label="The small cloud looking a little guilty">
+      <use href="#cloud"/>
+      <ellipse cx="86" cy="100" rx="7" ry="9" fill="#4a2340"/><ellipse cx="126" cy="100" rx="7" ry="9" fill="#4a2340"/>
+      <circle cx="89" cy="97" r="3" fill="#fff"/><circle cx="129" cy="97" r="3" fill="#fff"/>
+      <path class="ink" stroke-width="5" d="M98 120h14"/>
+    </svg>
+    <div class="tale">
+      <p>Once upon a time, there was a small cloud.</p>
+      <p>He was cute, but not very smart.</p>
+      <p>One day his favorite human replied a little slow and a little short.</p>
+      <p>So he sulked and vanished. No texts, no news, for 5 whole days.</p>
+      <p>When he finally came back, she told him she was mad. Fair.</p>
+      <p>He tried to reach her again. This time she went quiet. And then…</p>
+    </div>
+    <button class="btn yes" data-go="s2" type="button">…THEN WHAT?</button>
+  </section>
+
+  <!-- 2 · no answer -->
+  <style>
+  .phone{width:100%;max-width:300px;background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 var(--ink);text-align:left}
+  .call{display:flex;align-items:center;gap:10px;font-weight:800}
+  .ring{width:34px;height:34px;border-radius:50%;background:var(--pink);flex:none;animation:ring 1s ease-out infinite}
+  @keyframes ring{from{box-shadow:0 0 0 0 #ff7fae99}to{box-shadow:0 0 0 14px #ff7fae00}}
+  .call small{display:block;color:var(--soft);font-weight:700}
+  .missed{margin-left:auto;font-family:var(--display);color:var(--pink-deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .msg{align-self:flex-end;background:#dff3d0;border-radius:14px 14px 4px 14px;padding:6px 10px;font-weight:700;font-size:.92rem}
+  .msg i{font-style:normal;color:#a9a9a9;margin-left:6px;font-size:.8rem}
+  .flood{position:fixed;left:0;right:0;bottom:0;height:0;background:linear-gradient(#7cc8f58c,#3f9fdba6);opacity:0;transition:height .5s linear,opacity .3s;z-index:3;pointer-events:none}
+  .flood::before{content:"";position:absolute;left:0;right:0;top:-13px;height:14px;background:radial-gradient(circle at 12px 15px,#7cc8f58c 11px,transparent 12px) 0 0/24px 14px repeat-x;animation:wave 1.1s linear infinite}
+  @keyframes wave{to{background-position-x:24px}}
+  .flood i{position:absolute;bottom:0;width:10px;height:10px;border-radius:50%;border:2px solid #ffffffcc;animation:rise 2.6s ease-in infinite}
+  @keyframes rise{from{bottom:0;opacity:0}20%{opacity:1}to{bottom:92%;opacity:0}}
+  .mwrap{position:relative;display:flex}
+  .help{position:absolute;right:-18px;top:-6px;font-family:var(--display);font-weight:700;font-size:1.15rem;color:#fff;background:var(--pink-deep);border:3px solid var(--ink);border-radius:16px 16px 16px 4px;padding:3px 12px;transform:scale(0);z-index:4}
+  #s2.sink .help{animation:yell .5s ease-in-out infinite alternate;transform:scale(1)}
+  @keyframes yell{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.18) rotate(6deg)}}
+  #s2.float .mwrap{animation:afloat 1.8s ease-in-out infinite}
+  #s2.float .phone{animation:afloat 2.4s ease-in-out infinite reverse}
+  @keyframes afloat{0%,100%{transform:translateY(4px) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+  #s2.sink .phone{animation:capsize 3s ease-in-out infinite}
+  @keyframes capsize{0%,100%{transform:translateY(18px) rotate(7deg)}50%{transform:translateY(30px) rotate(11deg)}}
+  #stop{position:relative;z-index:4}
+  #s2.sink #stop{transition:transform 2.8s cubic-bezier(.45,0,.75,.55);transform:translateY(var(--drop,0px)) rotate(-22deg)}
+  #s2.drown #cap{font-family:var(--display);color:#fff;text-shadow:0 2px 0 var(--ink);font-size:1.15rem}
+  </style>
+  <section class="scene" id="s2" hidden>
+    <span class="chap">Chapter 3 · The flood</span>
+    <p id="cap">…he panicked. He called. He texted. No answer. He took it well:</p>
+    <div class="mwrap"><svg class="mascot" viewBox="0 0 200 200" role="img" aria-label="The cloud crying loudly with streams of tears">
+      <g class="sob">
+        <use href="#cloud"/>
+        <path class="ink" stroke-width="5" d="M72 92l14 7l-14 7M132 92l-14 7l14 7"/>
+        <ellipse cx="102" cy="122" rx="11" ry="9" fill="#4a2340"/><ellipse cx="102" cy="126" rx="6" ry="4" fill="#ff7fae"/>
+      </g>
+      <g><use href="#tear" class="drop" x="74" y="118"/><use href="#tear" class="drop" x="70" y="118" style="animation-delay:.3s"/><use href="#tear" class="drop" x="78" y="118" style="animation-delay:.7s"/><use href="#tear" class="drop" x="130" y="118" style="animation-delay:.15s"/><use href="#tear" class="drop" x="134" y="118" style="animation-delay:.5s"/><use href="#tear" class="drop" x="126" y="118" style="animation-delay:.95s"/></g>
+    </svg><span class="help" aria-hidden="true">HELP!</span></div>
+    <div class="phone">
+      <div class="call"><span class="ring"></span><span>Calling Nyonyo…<small>no answer</small></span><span class="missed"><span id="missed">1</span> missed</span></div>
+      <span class="msg">nyonyooo <i>✓</i></span>
+      <span class="msg">i was being dumb <i>✓</i></span>
+      <span class="msg">i'm sorry :( <i>✓</i></span>
+    </div>
+    <button class="btn" id="stop" data-go="s8" type="button">OKAY, STOP CRYING</button>
+  </section>
+
+  <!-- rescue -->
+  <style>
+  #wring{background:none;border:0;padding:0;position:relative;display:flex;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #s8:not(.done) #wring svg{animation:sob .3s ease-in-out infinite alternate}
+  #s8 #wring.squish svg{animation:squish .28s ease-out}
+  #s8.done #wring svg{animation:hop .55s cubic-bezier(.3,1.5,.5,1) 3}
+  @keyframes hop{50%{transform:translateY(-24px) rotate(4deg)}}
+  .hint{position:absolute;right:-10px;top:-4px;font-family:var(--display);font-weight:700;font-size:.95rem;color:#fff;background:var(--tear-deep);border:3px solid var(--ink);border-radius:14px 14px 14px 4px;padding:2px 10px;animation:yell .45s ease-in-out infinite alternate;pointer-events:none}
+  #s8.done .hint{display:none}
+  .spl.star{background:#ffd36e;border-color:var(--ink);border-radius:3px;width:12px;height:12px}
+  #rnext{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes squish{35%{transform:scale(1.16,.78)}70%{transform:scale(.94,1.08)}}
+  .spl{position:absolute;left:50%;top:60%;width:11px;height:15px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--tear);border:2px solid var(--tear-deep);animation:spl .55s ease-out forwards;pointer-events:none}
+  @keyframes spl{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+  .bar{width:min(70vw,240px);height:16px;border:2.5px solid var(--ink);border-radius:999px;background:var(--paper);overflow:hidden}
+  .bar span{display:block;height:100%;width:0;background:var(--tear);transition:width .2s}
+  #s8.done .wet,#s8:not(.done) .dry{display:none}
+  </style>
+  <section class="scene" id="s8" hidden>
+    <span class="chap">Chapter 4 · The rescue</span>
+    <h1 id="rt">Wring out the cloud</h1>
+    <button id="wring" type="button" aria-label="Squeeze the cloud">
+      <svg class="mascot" viewBox="0 0 200 185">
+        <g class="dry sun"><circle cx="158" cy="44" r="20" fill="#ffd36e" stroke="#4a2340" stroke-width="5"/><path class="ink" stroke-width="5" d="M158 10v-8M200 44h-8M182 20l6 -6M134 20l-6 -6"/></g>
+        <use href="#cloud"/>
+        <g class="wet">
+          <path class="ink" stroke-width="5" d="M72 92l14 7l-14 7M132 92l-14 7l14 7"/>
+          <path class="ink" stroke-width="5" d="M92 122q10 -8 20 0"/>
+          <use href="#tear" class="drop" x="74" y="120"/><use href="#tear" class="drop" x="130" y="120" style="animation-delay:.5s"/><use href="#tear" class="drop" x="60" y="138" style="animation-delay:.25s"/><use href="#tear" class="drop" x="100" y="140" style="animation-delay:.8s"/><use href="#tear" class="drop" x="142" y="138" style="animation-delay:1.05s"/>
+        </g>
+        <g class="dry">
+          <ellipse cx="82" cy="98" rx="8" ry="10" fill="#4a2340"/><ellipse cx="122" cy="98" rx="8" ry="10" fill="#4a2340"/>
+          <circle cx="85" cy="94" r="3.5" fill="#fff"/><circle cx="125" cy="94" r="3.5" fill="#fff"/>
+          <path class="ink" stroke-width="5" d="M92 118q10 8 20 0"/>
+        </g>
+      </svg>
+      <span class="hint" id="hint">TAP ME!</span>
+    </button>
+    <div class="bar" aria-hidden="true"><span id="rbar"></span></div>
+    <p id="rp" aria-live="polite">He's soaked. Tap him 10 times to squeeze the tears out.</p>
+    <button class="btn yes" id="rnext" data-go="s9" type="button" hidden>OKAY, NEXT</button>
+  </section>
+
+  <!-- mad-o-meter -->
+  <style>
+  #madc{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+  #madc.panic{animation:sob .12s ease-in-out infinite alternate}
+  #madc.faint{transform:rotate(96deg) translateX(12px)}
+  .madn{font-family:var(--display);font-weight:700;font-size:3rem;line-height:1;color:var(--pink-deep);font-variant-numeric:tabular-nums}
+  .madn small{font-size:1.1rem;color:var(--soft)}
+  .meter{width:min(80vw,290px);display:flex;flex-direction:column;gap:2px}
+  #mad{width:100%;height:36px;accent-color:var(--pink-deep);margin:0}
+  .meter div{display:flex;justify-content:space-between;font-weight:800;font-size:.8rem;color:var(--soft)}
+  #madt{min-height:3em}
+  </style>
+  <section class="scene" id="s9" hidden>
+    <span class="chap">Chapter 5 · The mad-o-meter</span>
+    <h1>How mad are you?</h1>
+    <svg class="mascot" id="madc" viewBox="0 0 200 180" role="img" aria-label="The cloud reacting to how mad you are">
+      <use href="#cloud"/>
+      <g id="f0"><ellipse cx="82" cy="98" rx="8" ry="10" fill="#4a2340"/><ellipse cx="122" cy="98" rx="8" ry="10" fill="#4a2340"/><circle cx="85" cy="94" r="3.5" fill="#fff"/><circle cx="125" cy="94" r="3.5" fill="#fff"/><path class="ink" stroke-width="5" d="M92 118q10 8 20 0"/></g>
+      <g id="f1"><ellipse cx="82" cy="98" rx="7" ry="9" fill="#4a2340"/><ellipse cx="122" cy="98" rx="7" ry="9" fill="#4a2340"/><circle cx="84" cy="95" r="3" fill="#fff"/><circle cx="124" cy="95" r="3" fill="#fff"/><path class="ink" stroke-width="5" d="M92 119q5 5 10 0t10 0"/><use href="#tear" x="150" y="62" fill="#7cc8f5" stroke="#3f9fdb" stroke-width="2.5"/></g>
+      <g id="f2"><circle cx="80" cy="96" r="12" fill="#fff" stroke="#4a2340" stroke-width="4"/><circle cx="124" cy="96" r="12" fill="#fff" stroke="#4a2340" stroke-width="4"/><circle cx="80" cy="96" r="3.5" fill="#4a2340"/><circle cx="124" cy="96" r="3.5" fill="#4a2340"/><path class="ink" stroke-width="5" d="M88 124q6 -8 12 0t12 0"/><use href="#tear" x="150" y="60" fill="#7cc8f5" stroke="#3f9fdb" stroke-width="2.5"/><use href="#tear" x="46" y="66" fill="#7cc8f5" stroke="#3f9fdb" stroke-width="2.5"/></g>
+      <g id="f3"><path class="ink" stroke-width="5" d="M74 90l14 14M88 90l-14 14M114 90l14 14M128 90l-14 14"/><ellipse cx="102" cy="121" rx="6" ry="7" fill="#4a2340"/></g>
+    </svg>
+    <div class="madn"><span id="madn">5</span><small> / 10</small></div>
+    <div class="meter">
+      <input type="range" id="mad" min="1" max="10" step="1" value="5" aria-label="How mad are you, from 1 to 10">
+      <div><span>CHILL</span><span>FURIOUS</span></div>
+    </div>
+    <p id="madt" aria-live="polite">Level 5. He's rehearsing his apology again.</p>
+    <button class="btn yes" data-go="s5" type="button">OKAY, NEXT</button>
+  </section>
+
+  <!-- 2b · the deal -->
+  <style>
+  .deal{list-style:none;margin:0;padding:0;width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px;text-align:left}
+  .deal li{background:var(--paper);border:2.5px dashed var(--pink-deep);border-radius:14px;padding:9px 12px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+  .deal b{font-family:var(--display);color:var(--pink-deep);flex:none}
+  .duo{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.duo .btn{padding:10px 20px;font-size:.95rem}
+  #s5 .mascot{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+  #s5 .mascot.ouch{animation:sob .09s ease-in-out 6 alternate}
+  #cheese{min-height:3em;max-width:30ch;font-family:var(--display);font-weight:500;color:var(--ink);font-size:1.05rem}
+  </style>
+  <section class="scene" id="s5" hidden>
+    <span class="chap">Chapter 6 · The punishment</span>
+    <svg class="mascot" style="width:min(40vw,150px)" viewBox="0 0 200 175" role="img" aria-label="The cloud with a nervous little smile and a sweat drop">
+      <use href="#cloud"/>
+      <ellipse cx="82" cy="98" rx="7" ry="9" fill="#4a2340"/><ellipse cx="122" cy="98" rx="7" ry="9" fill="#4a2340"/>
+      <circle cx="84" cy="95" r="3" fill="#fff"/><circle cx="124" cy="95" r="3" fill="#fff"/>
+      <path class="ink" stroke-width="5" d="M92 118q5 5 10 0t10 0"/>
+      <use href="#tear" x="150" y="62" fill="#7cc8f5" stroke="#3f9fdb" stroke-width="2.5"/>
+    </svg>
+    <h1>Pick my punishment</h1>
+    <ul class="deal">
+      <li><b>01</b><span>You choose my ugliest photo. It's my profile pic for 24 hours.</span></li>
+      <li><b>02</b><span>I write "Nyonyo was right" 100 times. By hand.</span></li>
+      <li><b>03</b><span>You roast me for 5 minutes. I'm not allowed to defend myself.</span></li>
+      <li><b>04</b><span>I admit your music taste is better than mine. In public.</span></li>
+    </ul>
+    <p id="cheese" aria-live="polite">Breaking news: local idiot finally realizes he was wrong.</p>
+    <div class="duo"><button class="btn" id="more" type="button">CONFESS</button><button class="btn" id="roast" type="button">ROAST HIM</button></div>
+    <button class="btn yes" data-go="s6" type="button">OKAY, NEXT</button>
+  </section>
+
+  <!-- 2c · mood jar -->
+  <style>
+  .jar{width:min(46vw,170px);height:auto;overflow:visible;transform-origin:50% 95%}
+  .jar.shake{animation:shake .6s ease-in-out}
+  @keyframes shake{15%{transform:rotate(-9deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}}
+  .lid{transition:transform .3s cubic-bezier(.2,1.6,.4,1);transform-origin:110px 26px}
+  .jar.shake .lid{transform:translateY(-16px) rotate(14deg)}
+  .slip{animation:float 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .jar.shake .slip{animation-duration:.3s}
+  @keyframes float{50%{transform:translateY(-6px) rotate(8deg)}}
+  .moods{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:340px}
+  .chip{font-family:var(--display);font-size:.85rem;letter-spacing:.03em;padding:7px 13px;border-radius:999px;border:2.5px solid var(--ink);background:var(--c);box-shadow:0 3px 0 var(--ink)}
+  .chip:active{transform:translateY(3px);box-shadow:none}
+  .chip[aria-pressed="true"]{outline:3px solid var(--pink-deep);outline-offset:2px}
+  #note{width:100%;max-width:310px;min-height:5.6em;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:6px 16px 6px 16px;padding:12px 14px;font-weight:700;box-shadow:4px 5px 0 #4a234033;transform:rotate(-1.5deg)}
+  #note.fly{animation:fly .65s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes fly{from{transform:translateY(-190px) scale(.15) rotate(-40deg);opacity:.2}60%{opacity:1}to{transform:rotate(-1.5deg)}}
+  </style>
+  <section class="scene" id="s6" hidden>
+    <span class="chap">Chapter 7 · The mood jar</span>
+    <h1><em>Nyonyo's</em> mood jar</h1>
+    <svg class="jar" id="jar" viewBox="0 0 160 195" role="img" aria-label="A glass jar full of little folded paper notes">
+      <path d="M46 30h68v10q26 10 26 40v72q0 26-26 26H46q-26 0-26-26V80q0-30 26-40z" fill="#ffffffcc" stroke="#4a2340" stroke-width="6" stroke-linejoin="round"/>
+      <g stroke="#4a2340" stroke-width="2.5">
+        <rect class="slip" x="38" y="140" width="30" height="20" rx="4" fill="#ffb3cd"/>
+        <rect class="slip" x="76" y="146" width="30" height="20" rx="4" fill="#bfe4fb" style="animation-delay:.4s"/>
+        <rect class="slip" x="98" y="122" width="30" height="20" rx="4" fill="#ffe29a" style="animation-delay:.9s"/>
+        <rect class="slip" x="52" y="112" width="30" height="20" rx="4" fill="#d9c8ff" style="animation-delay:1.3s"/>
+        <rect class="slip" x="84" y="92" width="30" height="20" rx="4" fill="#c9f0c9" style="animation-delay:.2s"/>
+        <rect class="slip" x="42" y="82" width="30" height="20" rx="4" fill="#ff9fc0" style="animation-delay:1.7s"/>
+        <rect class="slip" x="70" y="64" width="30" height="20" rx="4" fill="#bfe4fb" style="animation-delay:.7s"/>
+      </g>
+      <path d="M32 84q2-22 16-30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <g class="lid"><rect x="42" y="8" width="76" height="22" rx="8" fill="#ff7fae" stroke="#4a2340" stroke-width="6"/></g>
+    </svg>
+    <p>How are you feeling right now? Pick one and the jar has a note for you.</p>
+    <div class="moods">
+      <button class="chip" style="--c:#ff9fc0" data-mood="mad" type="button" aria-pressed="false">STILL MAD</button>
+      <button class="chip" style="--c:#bfe4fb" data-mood="sad" type="button" aria-pressed="false">SAD</button>
+      <button class="chip" style="--c:#d9c8ff" data-mood="meh" type="button" aria-pressed="false">DON'T CARE</button>
+      <button class="chip" style="--c:#ffe29a" data-mood="bored" type="button" aria-pressed="false">BORED</button>
+      <button class="chip" style="--c:#c9f0c9" data-mood="happy" type="button" aria-pressed="false">A BIT BETTER</button>
+    </div>
+    <div id="note" aria-live="polite">The jar is full. Tap a mood and a note jumps out.</div>
+    <button class="btn yes" data-go="s3" type="button">OKAY, NEXT</button>
+  </section>
+
+  <!-- 3 · forgive? -->
+  <style>
+  .choices{position:relative;width:100%;height:210px}
+  .choices .btn{position:absolute;top:16px;white-space:nowrap}
+  #yes{left:25%;transform:translateX(-50%) scale(var(--grow,1));transform-origin:center;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+  #yes:active{transform:translateX(-50%) scale(var(--grow,1)) translateY(4px)}
+  #no{left:60%;transition:left .16s ease-out,top .16s ease-out,opacity .3s;touch-action:none}
+  #tease{position:absolute;left:0;right:0;bottom:0;max-width:none;min-height:1.5em;font-family:var(--display);font-weight:500;color:var(--pink-deep)}
+  </style>
+  <section class="scene" id="s3" hidden>
+    <span class="chap">Chapter 8 · The big question</span>
+    <svg class="mascot bob" viewBox="0 0 200 180" role="img" aria-label="The cloud looking up hopefully with one tear">
+      <use href="#cloud"/>
+      <path class="ink" stroke-width="5" d="M70 82l16 -5M130 82l-16 -5"/>
+      <ellipse cx="82" cy="98" rx="9" ry="11" fill="#4a2340"/><ellipse cx="122" cy="98" rx="9" ry="11" fill="#4a2340"/>
+      <circle cx="85" cy="93" r="4" fill="#fff"/><circle cx="125" cy="93" r="4" fill="#fff"/><circle cx="79" cy="102" r="2" fill="#fff"/><circle cx="119" cy="102" r="2" fill="#fff"/>
+      <path class="ink" stroke-width="5" d="M95 121q7 -5 14 0"/>
+      <use href="#tear" class="drop" x="122" y="122"/>
+    </svg>
+    <h1>Forgive me, <em>Nyonyo</em>?</h1>
+    <p>I sulked over slow replies and vanished for 5 days without a word. That was childish, and it's on me. I'm really sorry.</p>
+    <div class="choices" id="choices">
+      <button class="btn yes" id="yes" type="button">YES</button>
+      <button class="btn" id="no" type="button">NO</button>
+      <p id="tease" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 4 · yay -->
+  <style>
+  .typing{align-self:flex-start;margin-left:8%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:.8rem;color:var(--soft)}
+  #tmsg{background:#fff;border:2.5px solid var(--ink);border-radius:16px 16px 16px 4px;padding:7px 13px;font-weight:700;font-size:.98rem;color:var(--ink);min-height:38px;display:flex;align-items:center;gap:5px;text-align:left}
+  #tmsg i{width:8px;height:8px;border-radius:50%;background:var(--soft);animation:dot 1s ease-in-out infinite}
+  #tmsg i:nth-child(2){animation-delay:.15s}#tmsg i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{30%{transform:translateY(-6px);opacity:.5}}
+  #secret{font-family:var(--display);font-weight:500;color:var(--pink-deep);background:var(--paper);border:2.5px dashed var(--pink-deep);border-radius:14px;padding:10px 14px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+  .cert{position:relative;width:100%;max-width:310px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 7px var(--blush);padding:20px 16px 16px;display:flex;flex-direction:column;gap:3px;font-weight:700;color:var(--soft)}
+  .cert .ct{font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;color:var(--tear-deep)}
+  .cert strong{font-family:var(--display);font-size:1.45rem;color:var(--pink-deep);line-height:1.15}
+  .cert small{margin-top:6px;font-size:.78rem}
+  .stamp{position:absolute;right:-10px;top:-16px;width:64px;height:64px;border-radius:50%;border:3px solid var(--pink-deep);color:var(--pink-deep);background:var(--paper);display:grid;place-items:center;font:700 .55rem/1.1 var(--display);font-style:normal;transform:rotate(14deg)}
+  .heart{position:fixed;top:-40px;color:var(--pink);font-size:22px;animation:rain linear forwards;pointer-events:none;z-index:3}
+  @keyframes rain{to{transform:translateY(115vh) rotate(40deg)}}
+  .sun{animation:spin 14s linear infinite;transform-origin:158px 44px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+  <section class="scene" id="s4" hidden>
+    <span class="chap">The end</span>
+    <svg class="mascot bob" viewBox="0 0 200 180" role="img" aria-label="The cloud smiling happily with a little sun behind it">
+      <g class="sun"><circle cx="158" cy="44" r="20" fill="#ffd36e" stroke="#4a2340" stroke-width="5"/><path class="ink" stroke-width="5" d="M158 10v-8M158 86v-8M124 44h-8M200 44h-8M134 20l-6 -6M182 20l6 -6"/></g>
+      <use href="#cloud"/>
+      <path class="ink" stroke-width="5" d="M73 100q9 -11 18 0M113 100q9 -11 18 0"/>
+      <path d="M90 114q12 16 24 0z" fill="#4a2340" stroke="#4a2340" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M32 40c-8 -12 -24 -2 -14 10l14 13l14 -13c10 -12 -6 -22 -14 -10z" fill="#ff7fae" stroke="#4a2340" stroke-width="5" stroke-linejoin="round"/>
+    </svg>
+    <h1>Yay! Thank you, <em>Nyonyo</em>!</h1>
+    <p>No more tears. I promise to make it up to you, starting now.</p>
+    <p>And the small cloud lived happily ever after. Slightly damp, but happy.</p>
+    <p>No need to reply right away. We're just glad you pressed YES.</p>
+    <p id="secret" hidden>Secret unlocked. Jokes aside, I missed talking to you. That's the real reason for all of this.</p>
+    <div class="typing"><b>cloud</b><span id="tmsg"><i></i><i></i><i></i></span></div>
+    <div class="cert">
+      <span class="ct">Official certificate</span>
+      <span>This certifies that</span>
+      <strong>NYONYO WAS RIGHT</strong>
+      <span>and the cloud was wrong. Completely.</span>
+      <small>Issued <span id="cdate">today</span> · Valid forever</small>
+      <i class="stamp">CLOUD<br>APPROVED</i>
+    </div>
+    <p>Screenshot it. Use it against me anytime.</p>
+    <a class="btn yes" href="https://youtu.be/Hr0AAqHLLSg" target="_blank" rel="noopener">A SONG FOR YOU ♪</a>
+    <button class="btn" data-go="s1" type="button">READ IT AGAIN</button>
+  </section>
+
+</main>
+<div class="flood" id="flood"><i style="left:12%"></i><i style="left:31%;animation-delay:1.1s"></i><i style="left:54%;animation-delay:.5s"></i><i style="left:72%;animation-delay:1.8s"></i><i style="left:88%;animation-delay:.9s"></i></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const scenes=['s1','s7','s2','s8','s9','s5','s6','s3','s4'];
+let step='s1',timer=null,tries=0,tt=[];
+const lines=["Nope, that one doesn't work","Too slow!","The No button is scared of you","Nyonyooo, please","It keeps running away, sorry","Okay, just press YES","There is only one answer here"];
+
+function show(id){
+  step=scenes.includes(id)?id:'s1';
+  scenes.forEach(s=>$(s).hidden=s!==step);document.body.dataset.step=step;
+  clearInterval(timer);$('flood').style.height='0';$('s2').classList.remove('float','sink','drown');$('stop').textContent='OKAY, STOP CRYING';$('cap').textContent="…he panicked. He called. He texted. No answer. He took it well:";$('flood').style.opacity=step==='s2'?1:0;
+  document.querySelectorAll('.heart').forEach(h=>h.remove());
+  if(step==='s2')cry();
+  if(step==='s3')resetNo();
+  if(step==='s8')resetWring();
+  tt.forEach(clearTimeout);tt=[];
+  if(step==='s4'){hearts();ending()}
+  window.scrollTo(0,0);
+}
+function cry(){
+  let n=1;const sc=$('s2');$('missed').textContent=n;
+  timer=setInterval(()=>{n++;$('missed').textContent=n>99?'99+':n;
+    const h=Math.min(n*2.6,100);$('flood').style.height=h+'%';
+    if(h>30)sc.classList.add('float');
+    if(h>62&&!sc.classList.contains('sink')){const b=$('stop'),r=b.getBoundingClientRect();
+      b.style.setProperty('--drop',Math.max(innerHeight-r.bottom-14,0)+'px');sc.classList.add('sink');b.textContent='SAVE US!'}
+    if(h>=100&&!sc.classList.contains('drown')){sc.classList.add('drown');$('cap').textContent="It's flooding in here. HELP, Nyonyo!"}
+    if(n>=150)clearInterval(timer)},420);
+}
+function resetNo(){
+  tries=0;gaveUp=false;const no=$('no');no.textContent='NO';no.classList.remove('yes');no.style.left='60%';no.style.top='16px';no.style.opacity=1;
+  $('yes').style.setProperty('--grow',1);$('tease').textContent='';
+}
+let gaveUp=false;
+function dodge(e){
+  if(gaveUp){if(e&&e.type==='click')show('s4');return}
+  if(e){e.preventDefault();e.stopPropagation()}
+  if(tries>=7){gaveUp=true;const n=$('no');n.textContent='FINE, YES';n.classList.add('yes');n.style.opacity=1;
+    $('tease').textContent="The NO button gave up. It's a YES now.";return}
+  const box=$('choices').getBoundingClientRect(),no=$('no'),nr=no.getBoundingClientRect(),yr=$('yes').getBoundingClientRect();
+  const maxX=box.width-nr.width,maxY=box.height-nr.height-34;let x,y,i=0;
+  do{x=Math.random()*maxX;y=Math.random()*maxY;i++}
+  while(i<40&&(hit(x+box.left,y+box.top,nr,yr)||Math.hypot(x+box.left-nr.left,y+box.top-nr.top)<70));
+  no.style.left=x+'px';no.style.top=y+'px';
+  tries++;$('tease').textContent=lines[(tries-1)%lines.length];
+  $('yes').style.setProperty('--grow',Math.min(1+tries*0.07,1.45));
+  no.style.opacity=Math.max(1-tries*0.06,.45);
+  if(document.activeElement===no)$('yes').focus();
+}
+function hit(x,y,nr,yr){const p=14;return x<yr.right+p&&x+nr.width>yr.left-p&&y<yr.bottom+p&&y+nr.height>yr.top-p}
+['pointerenter','pointerdown','touchstart','click','focus'].forEach(ev=>$('no').addEventListener(ev,dodge,{passive:false}));
+$('yes').addEventListener('click',()=>show('s4'));
+function ending(){
+  secretN=0;$('secret').hidden=true;
+  const m=$('tmsg');m.innerHTML='<i></i><i></i><i></i>';
+  try{$('cdate').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  tt.push(setTimeout(()=>{m.textContent='hi.'},6500),setTimeout(()=>{m.textContent="hi. (that's all. i got nervous.)"},9000));
+}
+const madLines=["Level 1. Basically forgiven. The cloud is suspicious.","Level 2. He's relaxing. Too early?","Level 3. Still smiling. Barely.","Level 4. He's starting to sweat.","Level 5. He's rehearsing his apology again.","Level 6. He regrets everything since birth.","Level 7. Full panic. He's searching 'how to say sorry'.","Level 8. He's writing his will. He owns one umbrella.","Level 9. He can see the light.","Level 10. He fainted. Please lower it, he's fragile."];
+function madUpdate(){const v=+$('mad').value,l=v<=3?0:v<=6?1:v<=9?2:3;
+  for(let i=0;i<4;i++)$('f'+i).style.display=i===l?'':'none';
+  $('madn').textContent=v;$('madt').textContent=madLines[v-1];
+  const c=$('madc').classList;c.toggle('bob',l<2);c.toggle('panic',l===2);c.toggle('faint',l===3)}
+$('mad').addEventListener('input',madUpdate);madUpdate();
+let secretN=0;
+const pokes=["Stop poking me.","I'm sensitive.","Hey! That tickles.","I'm made of water. Be gentle.","Do I look like a button?","…okay, one more is fine."];let pi=0;
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('.mascot');if(!m||m.closest('#wring'))return;
+  const b=document.createElement('span');b.className='poke';
+  if(m.closest('#s4')&&secretN<5){secretN++;b.textContent=["Hey.","Still poking?","Keep going…","One more.","Fine. You found it."][secretN-1];if(secretN===5)$('secret').hidden=false}
+  else b.textContent=pokes[pi++%pokes.length];
+  b.style.left=Math.min(Math.max(e.clientX,95),innerWidth-95)+'px';b.style.top=Math.max(e.clientY,70)+'px';
+  document.body.appendChild(b);setTimeout(()=>b.remove(),1700)});
+let squeezes=0;
+const wringLines=["He's soaked. Tap him 10 times to squeeze the tears out.","Squish.","Keep going, he's still dripping.","That's a lot of water for one small cloud.","Halfway there.","He says it tickles.","Almost dry.","One more good squeeze."];
+function resetWring(){squeezes=0;$('s8').classList.remove('done');$('rbar').style.width='0';$('rt').textContent='Wring out the cloud';$('rp').textContent=wringLines[0];$('rnext').hidden=true;$('hint').textContent='TAP ME!'}
+$('wring').addEventListener('click',()=>{
+  if(squeezes>=10)return;squeezes++;const w=$('wring');
+  w.classList.remove('squish');void w.offsetWidth;w.classList.add('squish');
+  for(let i=0;i<5;i++){const d=document.createElement('span');d.className='spl';d.style.setProperty('--dx',(Math.random()*180-90)+'px');d.style.setProperty('--dy',(30+Math.random()*90)+'px');w.appendChild(d);setTimeout(()=>d.remove(),600)}
+  $('rbar').style.width=squeezes*10+'%';
+  if(squeezes>=10){$('s8').classList.add('done');$('rt').textContent='He stopped crying!';$('rp').textContent="He's dry now. Still embarrassed, though.";$('rnext').hidden=false;
+    for(let i=0;i<16;i++){const d=document.createElement('span');d.className='spl star';const a=i/16*6.283;d.style.setProperty('--dx',Math.cos(a)*130+'px');d.style.setProperty('--dy',Math.sin(a)*130-30+'px');w.appendChild(d);setTimeout(()=>d.remove(),600)}}
+  else{$('rp').textContent=wringLines[Math.min(squeezes,wringLines.length-1)];$('hint').textContent=(10-squeezes)+' more!'}
+});
+const cheese=["Breaking news: local idiot finally realizes he was wrong.","I went silent for 5 days to prove a point. I forgot what the point was.","My brain was on airplane mode. Not an excuse, just a fact.","I asked this cloud for advice. It just cried. Useless.","This website took longer to build than it took me to mess up.","Legal note: this apology is non-refundable.","The cloud has been crying for hours. It's getting soggy in here.","I practiced this apology in the mirror. The mirror was not impressed."];
+const moods={
+  mad:["Fair. Stay mad as long as you need. The cloud and I will sit quietly in the corner.","Valid. You may throw one (1) imaginary shoe at me."],
+  sad:["Here, take this tiny cloud. It cries so you don't have to.","Sending one virtual snack. Zero calories, zero conditions."],
+  meh:["Understandable. The cloud cares enough for both of us.","Noted. I'll pretend I never saw you open this page."],
+  bored:["Go fight the NO button on the next page. It's a full workout.","Fun fact: this cloud has cried 3 liters since you opened this."],
+  happy:["Good. That was the entire goal of this page.","The cloud just did a tiny dance. You missed it."]},seen={};
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  const m=c.dataset.mood,jar=$('jar'),note=$('note');seen[m]=((seen[m]??-1)+1)%moods[m].length;
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));
+  jar.classList.remove('shake');note.classList.remove('fly');void jar.getBoundingClientRect();
+  note.textContent=moods[m][seen[m]];note.style.background=getComputedStyle(c).getPropertyValue('--c');
+  jar.classList.add('shake');note.classList.add('fly');
+}));
+const roasts=["You have the memory of a wet tissue.","Five days of silence? My WiFi reconnects faster than you.","You're 90% water and 10% bad decisions.","A goldfish would have texted back sooner.","Your communication skills: loading… still loading.","Even real clouds give a forecast before they disappear."];
+let ri=0;$('roast').addEventListener('click',()=>{const m=document.querySelector('#s5 .mascot');
+  $('cheese').textContent=roasts[ri%roasts.length];ri++;
+  m.style.width=Math.max(150-ri*14,70)+'px';m.classList.remove('ouch');void m.getBoundingClientRect();m.classList.add('ouch')});
+let ci=0;$('more').addEventListener('click',()=>{ci=(ci+1)%cheese.length;$('cheese').textContent=cheese[ci]});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(!au)music(true);show(b.dataset.go)}));
+
+/* original music-box loop, rendered to a WAV and played by an <audio> element from the first tap */
+let au,musicOn=false;
+const bars=[[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67]],pat=[0,1,2,3,2,1,2,1],bell=[76,72,69,74];
+function buildTune(){
+  const sr=22050,step=.36,N=Math.round(32*step*sr),buf=new Float32Array(N);
+  const add=(m,t,v,d)=>{const f=440*2**((m-69)/12),s0=Math.round(t*sr),n=Math.round(d*sr);
+    for(let i=0;i<n;i++){const e=Math.min(1,i/200)*Math.exp(-4.5*i/n),x=2*Math.PI*f*i/sr;buf[(s0+i)%N]+=v*e*(Math.sin(x)+.3*Math.sin(2*x))}};
+  for(let k=0;k<32;k++){const b=k>>3,st=k&7;add(bars[b][pat[st]],k*step,.3,1.2);if(st===0)add(bell[b],k*step,.22,2.2)}
+  let peak=0;for(let i=0;i<N;i++)peak=Math.max(peak,Math.abs(buf[i]));
+  const dv=new DataView(new ArrayBuffer(44+N*2)),w=(o,t)=>[...t].forEach((c,i)=>dv.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');dv.setUint32(4,36+N*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,N*2,true);
+  for(let i=0;i<N;i++)dv.setInt16(44+i*2,buf[i]/peak*.9*32767,true);
+  return URL.createObjectURL(new Blob([dv],{type:'audio/wav'}));
+}
+function label(){$('snd').textContent=musicOn?'♪ Music on':'♪ Music off';$('snd').setAttribute('aria-pressed',musicOn)}
+function music(on){try{
+  if(!au){au=new Audio(buildTune());au.loop=true;au.volume=1}
+  musicOn=on;
+  if(on){const p=au.play();if(p)p.catch(()=>{musicOn=false;label()})}else au.pause();
+  label()}catch(e){}}
+$('snd').addEventListener('click',()=>music(!musicOn));
+
+function hearts(){
+  for(let i=0;i<26;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';
+    h.style.left=Math.random()*100+'vw';h.style.fontSize=14+Math.random()*22+'px';
+    h.style.color=Math.random()<.3?'#7cc8f5':'#ff7fae';
+    h.style.animationDuration=2.5+Math.random()*3+'s';h.style.animationDelay=Math.random()*2.5+'s';
+    document.body.appendChild(h)}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({step}));
+if(hot?.ready)hot.ready(d=>show(d?.step||'s1'));else show(hot?.data?.step||'s1');
+</script>
+</body>
+</html>
